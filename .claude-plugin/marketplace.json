@@ -1,0 +1,14 @@
+{
+    "name": "only-required",
+    "owner": {
+        "name": "Imaginario27"
+    },
+    "plugins": [
+        {
+            "name": "only-required",
+            "source": "./",
+            "description": "Inventory what a Claude Code session loads (plugins, MCP servers, connectors, skills) and turn off what the current project does not need, keeping team-shared settings separate from personal ones."
+        }
+    ],
+    "description": "Claude Code plugin that trims per-project context."
+}
