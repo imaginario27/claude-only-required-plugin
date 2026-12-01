@@ -14,7 +14,7 @@ The scripts are in `scripts/` next to this file. Resolve their path from the ski
 Mode from `$ARGUMENTS`:
 
 - empty: full workflow below. User-level items (plugins in `~/.claude/settings.json`, skills in `~/.claude/skills`, user MCP servers) are in scope too: they are turned off only for this project, through local overrides, never in the user's global settings.
-- `status`: steps 1 and 2 only, then show the table. Change nothing.
+- `status`: change nothing. Run `node scripts/inventory.mjs <projectDir> --connectors "<names>" --table` and paste its markdown tables in your reply unchanged (tool output is not reliably visible to the user): plugins, MCP servers and connectors, and skills, with their state here and estimated tokens. Then run `node scripts/measure.mjs <projectDir>` and add one line with the real total and the `Skills` figure from `/context`, flagged as approximate. Finish with at most three lines: what stands out as heavy or unrelated to the project (step 2's analysis), and that `/only-required:trim` proposes what to turn off.
 - `reset`: run `node scripts/apply.mjs --reset <projectDir> --dry-run`, show what would be reverted, ask to confirm, then run it without `--dry-run`. Tell the user to restart the session. Shared files are never reverted by the script; point to `git` for those.
 
 Reply in the language the user is writing in. Keep the output short.

@@ -46,11 +46,11 @@ In the project you want to trim:
 
 Plugin skills are namespaced as `<plugin>:<skill>`, so the command is `/only-required:trim`.
 
-| Command                      | What it does                                             |
-| ---------------------------- | -------------------------------------------------------- |
-| `/only-required:trim`        | Full flow: inventory, proposal, confirmation, apply.     |
-| `/only-required:trim status` | Inventory and proposal only. Changes nothing.            |
-| `/only-required:trim reset`  | Undoes the local changes the skill made in this project. |
+| Command                      | What it does                                              |
+| ---------------------------- | --------------------------------------------------------- |
+| `/only-required:trim`        | Full flow: inventory, proposal, confirmation, apply.      |
+| `/only-required:trim status` | Tables of what loads here and its state. Changes nothing. |
+| `/only-required:trim reset`  | Undoes the local changes the skill made in this project.  |
 
 The flow:
 

@@ -14,6 +14,7 @@ There is no build, linter config or test suite. The root `package.json` only hol
 
 ```
 node inventory.mjs [projectDir] [--connectors "claude.ai A,claude.ai B"]   # read-only JSON inventory
+node inventory.mjs [projectDir] --table                                    # same inventory as markdown tables (the status mode)
 node apply.mjs <plan.json> [--dry-run]                                     # apply a plan
 node apply.mjs --reset [projectDir] [--dry-run]                            # undo local-scope changes
 node measure.mjs [projectDir]                                              # real token figures from `claude -p "/context"`
@@ -64,7 +65,7 @@ Never write `~/.claude/settings.json`; never turn off `only-required` itself; re
 
 ## Releasing
 
-`.claude-plugin/plugin.json` sets an explicit `version`, so users only receive an update when that number changes. Bump it in the commit that ships a user-visible change, otherwise `/plugin update` reports "already up to date". `marketplace.json` carries no version, so it needs no change. `claude plugin validate .` checks both manifests.
+`.claude-plugin/plugin.json` sets an explicit `version`, so users only receive an update when that number changes. A user-visible change that reaches `main` without a bump leaves `/plugin update` reporting "already up to date". The `commit` skill (`.claude/skills/commit/SKILL.md`, section Versioning) owns the rules: which commit types bump major, minor or patch, that the bump is its own last `chore(plugin)` commit before a push, and that a push is not made without it. `marketplace.json` carries no version. `claude plugin validate .` checks both manifests.
 
 ## Conventions
 

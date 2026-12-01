@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Usage: node inventory.mjs [projectDir] [--connectors "claude.ai A,claude.ai B"]
+// Usage: node inventory.mjs [projectDir] [--connectors "claude.ai A,claude.ai B"] [--table]
+// (--table prints markdown tables instead of JSON)
 // Prints a JSON inventory of everything that can load into a Claude Code session for this project:
 // plugins, MCP servers (user, local, project, claude.ai connectors) and skills, each with its
 // current state here and a rough token estimate. Read-only.
@@ -22,7 +23,7 @@ const flagValue = (name) => {
     const i = args.indexOf(name);
     return i === -1 ? undefined : args[i + 1];
 };
-const positionalArg = args.find((a, i) => !a.startsWith('--') && !(i > 0 && args[i - 1].startsWith('--')));
+const positionalArg = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--connectors');
 const projectDir = resolveProjectDir(positionalArg);
 
 if (!fs.existsSync(projectDir) || !fs.statSync(projectDir).isDirectory()) {
@@ -218,23 +219,60 @@ const projectSignals = {
 
 const sumTokens = (list) => list.reduce((n, x) => n + (x.approxTokens || 0), 0);
 
-console.log(
-    JSON.stringify(
-        {
-            projectDir,
-            settingsFiles: files,
-            claudeJsonProjectKeys: projectKeys,
-            plugins,
-            mcpServers,
-            skills,
-            projectSignals,
-            totals: {
-                pluginTokensEnabled: sumTokens(plugins.filter((p) => p.enabled)),
-                skillTokensOn: sumTokens(skills.filter((s) => s.state === 'on')),
-                note: 'approxTokens = characters / 4 of names + descriptions. MCP tools are deferred (tool search), so only their names load; they are not counted.',
+const totals = {
+    pluginTokensEnabled: sumTokens(plugins.filter((p) => p.enabled)),
+    skillTokensOn: sumTokens(skills.filter((s) => s.state === 'on')),
+    note: 'approxTokens = characters / 4 of names + descriptions. MCP tools are deferred (tool search), so only their names load; they are not counted.',
+};
+
+// ---------- --table: the same inventory as markdown tables for the terminal ----------
+const mdTable = (headers, rows) => {
+    const line = (cells) => `| ${cells.join(' | ')} |`;
+    return [line(headers), line(headers.map((h) => (h.startsWith('Tokens') ? '---:' : '---'))), ...rows.map(line)].join('\n');
+};
+const byTokens = (a, b) => (b.approxTokens || 0) - (a.approxTokens || 0);
+const tokenCell = (item) => (item.approxTokens ? `~${item.approxTokens}` : '-');
+const withScope = (label, scope) => (scope ? `${label} (${scope})` : label);
+const pluginState = (p) => (p.enabled ? 'on' : withScope('off', p.setIn));
+const skillState = (s) => (s.state === 'on' ? 'on' : withScope('off', s.overriddenIn));
+
+const renderTables = () =>
+    [
+        `**Plugins** (${plugins.filter((p) => p.enabled).length} on of ${plugins.length})`,
+        mdTable(
+            ['Plugin', 'Skills', 'State', 'Tokens (est.)'],
+            [...plugins].sort(byTokens).map((p) => [p.id, String(p.skills), pluginState(p), tokenCell(p)]),
+        ),
+        `**MCP servers and connectors** (${mcpServers.length})`,
+        mdTable(
+            ['Name', 'Source', 'State'],
+            mcpServers.map((m) => [m.name, m.source, m.state]),
+        ),
+        `**Skills** (${skills.filter((s) => s.state === 'on').length} on of ${skills.length}, outside plugins)`,
+        mdTable(
+            ['Skill', 'Source', 'State', 'Tokens (est.)'],
+            [...skills].sort(byTokens).map((s) => [s.name, s.source, skillState(s), tokenCell(s)]),
+        ),
+        `Loaded now: about ${totals.pluginTokensEnabled + totals.skillTokensOn} tokens of plugin and skill names and descriptions (estimate; MCP tools are deferred).`,
+    ].join('\n\n');
+
+if (args.includes('--table')) {
+    console.log(renderTables());
+} else {
+    console.log(
+        JSON.stringify(
+            {
+                projectDir,
+                settingsFiles: files,
+                claudeJsonProjectKeys: projectKeys,
+                plugins,
+                mcpServers,
+                skills,
+                projectSignals,
+                totals,
             },
-        },
-        null,
-        2,
-    ),
-);
+            null,
+            2,
+        ),
+    );
+}
