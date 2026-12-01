@@ -31,6 +31,14 @@ For `--connectors`, pass the claude.ai connectors visible in this session's MCP 
 
 The JSON lists `plugins`, `mcpServers`, `skills`, `projectSignals` and `totals`, each item with its source, current state and an `approxTokens` estimate. MCP tools are deferred, so they cost little; skills and plugins weigh the most.
 
+Then take the **baseline measurement**, before anything is written. It runs `claude -p "/context"` in the project directory and returns the same figures `/context` shows (it takes a few seconds and does not call the model):
+
+```
+node scripts/measure.mjs <projectDir> > <scratchpad>/before.json
+```
+
+If it fails (for example `claude` is not on the PATH), continue without it and say in the final summary that the saving is an estimate.
+
 ### 2. Analyze the project
 
 Use `projectSignals` first, then read only what you need: `CLAUDE.md`, `README`, `package.json` / `composer.json`, `docker-compose`, `.mcp.json`, `.claude/settings.json`. Work out the stack and the kind of work done here (frontend, WordPress, design, docs…).
@@ -44,7 +52,7 @@ Decide each item with evidence from the project. Rules:
 
 ### 3. Propose
 
-Show one table per bucket, one line of reason per row, with the approximate token saving:
+Show one table per bucket, one line of reason per row, with the approximate token saving (label it as an estimate; the real figure is measured after applying):
 
 | Bucket             | Meaning                                   | Written to                                                      |
 | ------------------ | ----------------------------------------- | --------------------------------------------------------------- |
@@ -102,7 +110,16 @@ To make the plugin itself available to teammates, offer to add it to the team bu
 
 ### 5. Wrap up
 
-Give a short summary: what was turned off (with the estimated tokens saved), what was written to shared files, and where the backup is. Then tell the user to **restart the session**: plugin, skill and MCP settings are read at startup, so this session keeps showing everything it already loaded (user-level plugins included) until then. After restarting, `/context` shows the difference. Mention `/only-required:trim reset` to undo the local changes.
+Measure again, in a fresh process, so the new settings are read from disk without restarting this session, and compare with the baseline:
+
+```
+node scripts/measure.mjs <projectDir> > <scratchpad>/after.json
+node scripts/measure.mjs --compare <scratchpad>/before.json <scratchpad>/after.json --text
+```
+
+`--text` prints a bar chart per category and the saving. **Paste that output in your reply inside a code block**, unchanged: tool output is not reliably visible to the user. Always present the saving as **approximate** ("about", "≈"); the chart already says so. The saving is `attributable`: the tokens saved in the categories that turning things off can change (`Skills`, `Custom agents`, `MCP tools`, `MCP server instructions`). Without `--text` the command prints the same data as JSON, with `byCategory` for the rest. `System tools` and the deferred rows shift between runs for reasons unrelated to this skill, and MCP figures vary a little with how many connectors have connected, so do not count them as savings. If an item's change did not show up (for example `verified: false`), say so instead of claiming it.
+
+Then give a short summary: what was turned off, the measured saving, what was written to shared files, and where the backup is. Tell the user to **restart the session**: plugin, skill and MCP settings are read at startup, so the current session keeps showing everything it already loaded (user-level plugins included) until then. Mention `/only-required:trim reset` to undo the local changes.
 
 ## Hard rules
 

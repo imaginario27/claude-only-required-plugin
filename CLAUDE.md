@@ -16,6 +16,8 @@ There is no build, linter config or test suite. The root `package.json` only hol
 node inventory.mjs [projectDir] [--connectors "claude.ai A,claude.ai B"]   # read-only JSON inventory
 node apply.mjs <plan.json> [--dry-run]                                     # apply a plan
 node apply.mjs --reset [projectDir] [--dry-run]                            # undo local-scope changes
+node measure.mjs [projectDir]                                              # real token figures from `claude -p "/context"`
+node measure.mjs --compare before.json after.json [--text]                 # saving between two measurements (--text: bar chart)
 node --check <file>.mjs                                                    # syntax check
 ```
 
@@ -39,6 +41,8 @@ Three files cooperate; the skill (`skills/only-required/SKILL.md`) is the orches
 1. **`inventory.mjs`** reads every source of loaded items and prints one JSON document: user/project/local settings (merged key by key, precedence user < project < local), `~/.claude/plugins/installed_plugins.json` plus each plugin's install dir (skills, commands, hooks, `.mcp.json`), MCP servers from `~/.claude.json` and the project `.mcp.json`, connectors from `claudeAiMcpEverConnected` (plus `--connectors`), and skills from `~/.claude/skills`, `~/.claude/skills/synced/<bucket>/` and the project. Token figures are `chars / 4` estimates of names and descriptions.
 2. **`SKILL.md`** has Claude analyze the project, sort items into Project (team) / Personal / Turn off here, get confirmation, then write a plan JSON to the scratchpad.
 3. **`apply.mjs`** turns the plan into edits through a small transactional `Editor` (`set` and `arrayAdd` operations). It validates first, writes atomically, re-reads the files to verify, and records every change in a journal (`~/.claude/only-required/journal/<project hash>.json`) with backups under `~/.claude/only-required/backups/`. `--reset` replays the journal in reverse for `local`-scope changes only; shared files are never auto-reverted.
+
+`measure.mjs` is the fourth script: it parses the report of `claude -p "/context"` run in the project directory. Each run is a fresh process that reads settings from disk, so the skill measures before and after `apply.mjs` without restarting the session. Only `Skills`, `Custom agents`, `MCP tools` and `MCP server instructions` count as savings (`TRIM_CATEGORIES`); `System tools` moves between runs on its own. `/context` is a built-in command, so it costs no model call, but the output format is Claude Code's and may change: the parser returns an error instead of guessing.
 
 `lib.mjs` holds the shared helpers (JSON read/atomic write that preserves indentation, project path normalization, frontmatter parser).
 

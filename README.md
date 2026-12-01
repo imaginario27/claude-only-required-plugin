@@ -62,6 +62,12 @@ The flow:
     - **Turn off here:** adds nothing in this project.
 4. **Confirmation.** Nothing is written until you confirm. Files that get committed need a second, explicit confirmation.
 5. **Apply.** Writes the configuration, backs up every file it touches, and checks the result.
+6. **Measure.** Compares `/context` before and after and shows an approximate saving as a bar chart in the terminal:
+
+    ```
+    Skills                   before ████████████████████████  10.0k
+                             after  ███████░░░░░░░░░░░░░░░░░   3.1k   -6.9k
+    ```
 
 User-level items (a plugin enabled in `~/.claude/settings.json`, your own skills, user MCP servers) are included. They are turned off only for this project, through local overrides; your global settings are never touched.
 
@@ -104,7 +110,7 @@ Personal choices stay in `.claude/settings.local.json` and `~/.claude.json`, so 
 
 - `disabledMcpServers` in `~/.claude.json` is what the `/mcp` toggle writes. The docs don't describe editing it by hand. If a running session overwrites the file, the skill reports it and you can set those items from `/mcp`.
 - MCP tools use tool search, so they cost little at startup. Most of the saving comes from plugins and skills.
-- The token numbers are estimates (characters ÷ 4 of names and descriptions). `/context` gives the real figure.
+- The token figures in the proposal are estimates (characters ÷ 4 of names and descriptions). The saving reported at the end is measured: the skill runs `claude -p "/context"` in the project before and after applying, in fresh processes, and compares Claude Code's own numbers. They are rounded to about 100 tokens, and only the categories the trim can change (skills, agents, MCP tools and instructions) count as savings. If `claude` is not on the PATH, the measurement is skipped and the saving stays an estimate.
 
 ## Scripts
 
