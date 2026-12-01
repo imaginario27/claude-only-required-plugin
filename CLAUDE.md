@@ -58,6 +58,10 @@ Plugin skills cannot be turned off individually, only with their whole plugin. `
 
 Never write `~/.claude/settings.json`; never turn off `only-required` itself; refuse literal secrets in shared MCP config (must be `${ENV_VAR}`); refuse shared writes without `confirmedShared: true`. Keep these when changing the script.
 
+## Releasing
+
+`.claude-plugin/plugin.json` sets an explicit `version`, so users only receive an update when that number changes. Bump it in the commit that ships a user-visible change, otherwise `/plugin update` reports "already up to date". `marketplace.json` carries no version, so it needs no change. `claude plugin validate .` checks both manifests.
+
 ## Conventions
 
 - Use arrow functions everywhere (`const name = () => {}`), including helpers and callbacks. Do not use `function` declarations.
