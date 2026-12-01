@@ -1,7 +1,7 @@
 ---
 name: trim
-description: Trim what Claude Code loads for the current project. Inventories the plugins, MCP servers, claude.ai connectors and skills loaded in this session (including the ones enabled at user level), works out which ones the project needs, and after confirmation turns off the rest for this project only, keeping team-shared settings apart from personal ones. Run as /only-required:trim, /only-required:trim status or /only-required:trim reset.
-argument-hint: '[status | reset]'
+description: Trim what Claude Code loads for the current project. Inventories the plugins, MCP servers, claude.ai connectors and skills loaded in this session (including the ones enabled at user level), works out which ones the project needs, and after confirmation turns off the rest for this project only, keeping team-shared settings apart from personal ones. Run as /only-required:trim, /only-required:trim preview or /only-required:trim reset.
+argument-hint: '[preview | reset]'
 disable-model-invocation: true
 ---
 
@@ -14,7 +14,7 @@ The scripts are in `scripts/` next to this file. Resolve their path from the ski
 Mode from `$ARGUMENTS`:
 
 - empty: full workflow below. User-level items (plugins in `~/.claude/settings.json`, skills in `~/.claude/skills`, user MCP servers) are in scope too: they are turned off only for this project, through local overrides, never in the user's global settings.
-- `status`: change nothing. Run `node scripts/inventory.mjs <projectDir> --connectors "<names>" --table` and paste its markdown tables in your reply unchanged (tool output is not reliably visible to the user): plugins, MCP servers and connectors, and skills, with their state here and estimated tokens. Then run `node scripts/measure.mjs <projectDir>` and add one line with the real total and the `Skills` figure from `/context`, flagged as approximate. Finish with at most three lines: what stands out as heavy or unrelated to the project (step 2's analysis), and that `/only-required:trim` proposes what to turn off.
+- `preview`: change nothing. Run `node scripts/inventory.mjs <projectDir> --connectors "<names>" --table` and paste its markdown tables in your reply unchanged (tool output is not reliably visible to the user): plugins, MCP servers and connectors, and skills, with their state here and estimated tokens. Then run `node scripts/measure.mjs <projectDir>` and add one line with the real total and the `Skills` figure from `/context`, flagged as approximate. Finish with at most three lines: what is still on and looks heavy or unrelated to the project (step 2's analysis, which skips what is already off), and that `/only-required:trim` applies it after confirmation. If nothing is left to turn off, say so.
 - `reset`: run `node scripts/apply.mjs --reset <projectDir> --dry-run`, show what would be reverted, ask to confirm, then run it without `--dry-run`. Tell the user to restart the session. Shared files are never reverted by the script; point to `git` for those.
 
 Reply in the language the user is writing in. Keep the output short.
@@ -45,6 +45,7 @@ Use `projectSignals` first, then read only what you need: `CLAUDE.md`, `README`,
 
 Decide each item with evidence from the project. Rules:
 
+- **Respect earlier runs.** An item whose state is already off here (`enabled: false`, `disabled`, `skillOverrides` set to off, from this skill or by hand) is settled: do not propose it again and do not count its tokens as a saving. List it as "already off" so the user sees the full picture. If the user switched something off that the project clearly needs, mention it as a suggestion to turn back on, never do it silently. If everything unneeded is already off, say there is nothing left to trim and stop.
 - **Keep** anything the project names or depends on: its `.mcp.json`, `.claude/settings.json`, `.claude/skills/`, `CLAUDE.md`, README, dependencies.
 - **Turn off** an item when nothing in the project relates to it. A tool for another stack or domain (WordPress tools in a Nuxt app, a design plugin in a backend service) is the typical case.
 - **Unsure → keep**, and mark it "unsure" in the table. Never turn something off on a guess.

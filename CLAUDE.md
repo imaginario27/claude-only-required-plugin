@@ -14,7 +14,7 @@ There is no build, linter config or test suite. The root `package.json` only hol
 
 ```
 node inventory.mjs [projectDir] [--connectors "claude.ai A,claude.ai B"]   # read-only JSON inventory
-node inventory.mjs [projectDir] --table                                    # same inventory as markdown tables (the status mode)
+node inventory.mjs [projectDir] --table                                    # same inventory as markdown tables (the preview mode)
 node apply.mjs <plan.json> [--dry-run]                                     # apply a plan
 node apply.mjs --reset [projectDir] [--dry-run]                            # undo local-scope changes
 node measure.mjs [projectDir]                                              # real token figures from `claude -p "/context"`
