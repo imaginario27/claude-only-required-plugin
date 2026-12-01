@@ -8,7 +8,8 @@
     },
     "scripts": {
         "format": "prettier --write .",
-        "format:check": "prettier --check ."
+        "format:check": "prettier --check .",
+        "refresh": "claude plugin marketplace update only-required && claude plugin update only-required@only-required"
     },
     "devDependencies": {
         "prettier": "3.10.1"

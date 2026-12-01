@@ -35,6 +35,7 @@ Formatting uses Prettier (`.prettierrc`: 4 spaces, semicolons, single quotes, 14
 ```
 npm run format          # prettier --write .
 npm run format:check    # prettier --check ., run before every commit
+npm run refresh         # after a push: refresh the local marketplace and update the installed plugin
 ```
 
 ### Testing `apply.mjs` safely
