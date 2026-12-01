@@ -18,23 +18,39 @@ Use exactly `imaginario27/claude-only-required-plugin`. A fork under another acc
 1. The first command registers this repository as a marketplace named `only-required`.
 2. The second installs the `only-required` plugin from that marketplace.
 
-To pick up new versions later, run `/plugin marketplace update`.
+## Update
+
+Updating is two steps: refresh the marketplace so Claude Code sees the new version, then update the plugin. In any Claude Code session:
+
+```
+/plugin marketplace update only-required
+/plugin update only-required@only-required
+```
+
+Or from a terminal:
+
+```
+claude plugin marketplace update only-required
+claude plugin update only-required@only-required
+```
+
+Restart Claude Code afterwards to load the new version. If the plugin says it is already up to date, the repository has no newer release yet.
 
 ## Use
 
 In the project you want to trim:
 
 ```
-/only-required
+/only-required:trim
 ```
 
-Type `/only-required` and pick it from the autocomplete. Plugin skills are namespaced, so it may appear as `/only-required:only-required`.
+Plugin skills are namespaced as `<plugin>:<skill>`, so the command is `/only-required:trim`.
 
-| Command                 | What it does                                             |
-| ----------------------- | -------------------------------------------------------- |
-| `/only-required`        | Full flow: inventory, proposal, confirmation, apply.     |
-| `/only-required status` | Inventory and proposal only. Changes nothing.            |
-| `/only-required reset`  | Undoes the local changes the skill made in this project. |
+| Command                      | What it does                                             |
+| ---------------------------- | -------------------------------------------------------- |
+| `/only-required:trim`        | Full flow: inventory, proposal, confirmation, apply.     |
+| `/only-required:trim status` | Inventory and proposal only. Changes nothing.            |
+| `/only-required:trim reset`  | Undoes the local changes the skill made in this project. |
 
 The flow:
 
@@ -47,7 +63,9 @@ The flow:
 4. **Confirmation.** Nothing is written until you confirm. Files that get committed need a second, explicit confirmation.
 5. **Apply.** Writes the configuration, backs up every file it touches, and checks the result.
 
-Restart the session afterwards and run `/context` to compare.
+User-level items (a plugin enabled in `~/.claude/settings.json`, your own skills, user MCP servers) are included. They are turned off only for this project, through local overrides; your global settings are never touched.
+
+Restart the session afterwards and run `/context` to compare. Plugin, skill and MCP settings are read at startup, so the current session keeps showing what it already loaded.
 
 ## What it writes
 
@@ -78,7 +96,7 @@ Personal choices stay in `.claude/settings.local.json` and `~/.claude.json`, so 
 ## Undo and safety
 
 - Every touched file is backed up to `~/.claude/only-required/backups/`.
-- Every change is recorded in a journal, so `/only-required reset` reverts exactly what the skill wrote locally and leaves your other settings alone.
+- Every change is recorded in a journal, so `/only-required:trim reset` reverts exactly what the skill wrote locally and leaves your other settings alone.
 - Shared files are not reverted automatically. Use `git`.
 - Scripts support `--dry-run`.
 

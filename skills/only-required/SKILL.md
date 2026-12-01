@@ -1,6 +1,6 @@
 ---
-name: only-required
-description: Trim what Claude Code loads for the current project. Inventories the plugins, MCP servers, claude.ai connectors and skills loaded in this session, works out which ones the project needs, and after confirmation turns off the rest for this project only, keeping team-shared settings apart from personal ones. Run as /only-required, /only-required status or /only-required reset.
+name: trim
+description: Trim what Claude Code loads for the current project. Inventories the plugins, MCP servers, claude.ai connectors and skills loaded in this session (including the ones enabled at user level), works out which ones the project needs, and after confirmation turns off the rest for this project only, keeping team-shared settings apart from personal ones. Run as /only-required:trim, /only-required:trim status or /only-required:trim reset.
 argument-hint: '[status | reset]'
 disable-model-invocation: true
 ---
@@ -13,7 +13,7 @@ The scripts are in `scripts/` next to this file. Resolve their path from the ski
 
 Mode from `$ARGUMENTS`:
 
-- empty: full workflow below.
+- empty: full workflow below. User-level items (plugins in `~/.claude/settings.json`, skills in `~/.claude/skills`, user MCP servers) are in scope too: they are turned off only for this project, through local overrides, never in the user's global settings.
 - `status`: steps 1 and 2 only, then show the table. Change nothing.
 - `reset`: run `node scripts/apply.mjs --reset <projectDir> --dry-run`, show what would be reverted, ask to confirm, then run it without `--dry-run`. Tell the user to restart the session. Shared files are never reverted by the script; point to `git` for those.
 
@@ -102,7 +102,7 @@ To make the plugin itself available to teammates, offer to add it to the team bu
 
 ### 5. Wrap up
 
-Give a short summary: what was turned off (with the estimated tokens saved), what was written to shared files, and where the backup is. Then tell the user to **restart the session** and run `/context` to compare. Mention `/only-required reset` to undo the local changes.
+Give a short summary: what was turned off (with the estimated tokens saved), what was written to shared files, and where the backup is. Then tell the user to **restart the session**: plugin, skill and MCP settings are read at startup, so this session keeps showing everything it already loaded (user-level plugins included) until then. After restarting, `/context` shows the difference. Mention `/only-required:trim reset` to undo the local changes.
 
 ## Hard rules
 
