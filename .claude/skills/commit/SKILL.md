@@ -13,6 +13,27 @@ Commit workflow for `only-required`. Draft the message, show it, and commit only
 2. Stage the intended paths explicitly. Never `git add -A` or `git add .`. Do not stage `.claude/settings.local.json`, `.env`, credentials or personal data.
 3. Run `npm run format:check` (Prettier). If it fails, run `npm run format`, then inspect the files it rewrote and keep them with the change that produced them. Run `node --check` on every `.mjs` file you touched. Report any check that could not run.
 4. If the change alters behaviour that `README.md`, `CLAUDE.md`, `SKILL.md` or `reference/config-locations.md` describe, update that doc in the same commit.
+5. Work out whether the pending changes need a version bump (see Versioning) and include it in the plan you show.
+
+## Versioning
+
+`.claude-plugin/plugin.json` sets an explicit `version`, so users receive an update through `/plugin update` only when that number changes. `marketplace.json` carries no version. The version follows semantic versioning, and while it is below 1.0.0 a breaking change raises the minor number.
+
+Decide the bump from the commits that are not on `origin/main` yet (`git log origin/main..HEAD`) plus the ones you are about to make, by the highest type among them:
+
+| Commit types                                                                       | Bump                       |
+| ---------------------------------------------------------------------------------- | -------------------------- |
+| `feat`; a breaking change to commands, plan format or behaviour (note it in body)  | minor (`0.2.0` -> `0.3.0`) |
+| `fix`, `perf`, `refactor` or `revert` that changes what users get                  | patch (`0.2.0` -> `0.2.1`) |
+| `docs`, `chore`, `build`, `ci`, `test`, `style`, or a change only under `.claude/` | none                       |
+
+Only changes to what users receive count: `skills/`, `.claude-plugin/` and the plugin scripts. `README.md` and `CLAUDE.md` alone never bump.
+
+- Make the bump its own last commit, `chore(plugin): bump the version to <x.y.z>`, after the commits it covers, once per push and never once per commit. If `origin/main` already carries a bump newer than the last released change, do not bump again.
+- Show the new number and the reason ("`feat` in the pending commits, so minor") together with the commit messages, and wait for confirmation like any other commit.
+- Never push a user-visible change without its bump. If the user asks to push and the pending commits need one, say so, propose it, and push only after it is committed.
+- Before proposing, check `plugin.json` against `MSYS_NO_PATHCONV=1 git show origin/main:.claude-plugin/plugin.json` so the number only goes up (the variable stops Git Bash on Windows from rewriting `origin/main:...` as a path). `claude plugin validate .` checks the manifests.
+- Optional, only if the user asks: tag the release with `claude plugin tag` (creates `only-required--v<version>`) and push the tag.
 
 ## Message format
 
@@ -49,7 +70,7 @@ EOF
 ```
 
 3. Check `git status` afterwards. Do not amend an existing commit unless the user asks. Keep hooks enabled.
-4. Stay on the current branch and never create or switch branches unless the user asks. Push or open a pull request only when the user explicitly asks for it in the current task.
+4. Stay on the current branch and never create or switch branches unless the user asks. Push or open a pull request only when the user explicitly asks for it in the current task, and only after the version bump described in Versioning is committed.
 
 Example:
 
