@@ -6,12 +6,19 @@ It uses Claude Code's own configuration files. There is no new format to learn, 
 
 ## Install
 
-Once per machine, in any Claude Code session:
+Anyone can install it. This repository is its own marketplace, and it is not listed in any central catalog, so you register it first and then install the plugin. Once per machine, in any Claude Code session:
 
 ```
 /plugin marketplace add imaginario27/claude-only-required-plugin
 /plugin install only-required@only-required
 ```
+
+Use exactly `imaginario27/claude-only-required-plugin`. A fork under another account is a different marketplace and is not maintained here.
+
+1. The first command registers this repository as a marketplace named `only-required`.
+2. The second installs the `only-required` plugin from that marketplace.
+
+To pick up new versions later, run `/plugin marketplace update`.
 
 ## Use
 
