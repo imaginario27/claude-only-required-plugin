@@ -1,0 +1,16 @@
+{
+    "name": "only-required",
+    "private": true,
+    "type": "module",
+    "description": "Dev tooling for the only-required Claude Code plugin. The plugin scripts themselves have no dependencies.",
+    "engines": {
+        "node": ">=18"
+    },
+    "scripts": {
+        "format": "prettier --write .",
+        "format:check": "prettier --check ."
+    },
+    "devDependencies": {
+        "prettier": "3.10.1"
+    }
+}
