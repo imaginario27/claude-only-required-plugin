@@ -29,10 +29,11 @@ Decide the bump from the commits that are not on `origin/main` yet (`git log ori
 
 Only changes to what users receive count: `skills/`, `.claude-plugin/` and the plugin scripts. `README.md` and `CLAUDE.md` alone never bump.
 
+- Do not work the number out by hand: `node scripts/bump-version.mjs` applies the table above to the commits not on `origin/main` and prints the commits it counted and the proposed version. Run `git fetch` first so `origin/main` is current. To preview the bump while still drafting, pass the title of each commit you are about to make with `--include "<title>"`. After the covered commits are made, `--apply` writes `plugin.json`; the script never commits. Exit code 2 means a bump is needed and was not applied.
 - Make the bump its own last commit, `chore(plugin): bump the version to <x.y.z>`, after the commits it covers, once per push and never once per commit. If `origin/main` already carries a bump newer than the last released change, do not bump again.
 - Show the new number and the reason ("`feat` in the pending commits, so minor") together with the commit messages, and wait for confirmation like any other commit.
 - Never push a user-visible change without its bump. If the user asks to push and the pending commits need one, say so, propose it, and push only after it is committed.
-- Before proposing, check `plugin.json` against `MSYS_NO_PATHCONV=1 git show origin/main:.claude-plugin/plugin.json` so the number only goes up (the variable stops Git Bash on Windows from rewriting `origin/main:...` as a path). `claude plugin validate .` checks the manifests.
+- The script already compares with the version on `origin/main`, so the number only goes up. `claude plugin validate .` checks the manifests.
 - Optional, only if the user asks: tag the release with `claude plugin tag` (creates `only-required--v<version>`) and push the tag.
 
 ## Message format
@@ -46,6 +47,7 @@ Only changes to what users receive count: `skills/`, `.claude-plugin/` and the p
     - `docs`: `README.md`, `CLAUDE.md`
     - `deps`: `package.json`, `package-lock.json`
     - `agents`: `.claude/` (this skill, Claude Code settings)
+    - `tooling`: `scripts/` (developer tools that are not part of the plugin)
     - A change that spans several of these takes the scope of the main one. Check nearby history before inventing another scope.
 - **Body (required):** `-` bullets, one meaningful change per bullet, each describing the resulting behaviour or repository change. No paragraphs. Keep each line to 100 characters or fewer.
 - Wrap code identifiers, file paths and CLI flags in backticks.

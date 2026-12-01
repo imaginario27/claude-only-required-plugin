@@ -22,6 +22,12 @@ node measure.mjs --compare before.json after.json [--text]                 # sav
 node --check <file>.mjs                                                    # syntax check
 ```
 
+`scripts/bump-version.mjs` (repo root, not shipped with the plugin) is the developer tool that decides the next version:
+
+```
+node scripts/bump-version.mjs [--include "<commit title>"] [--apply]       # propose, preview or write the bump
+```
+
 The plan format is documented in the header comment of `apply.mjs`.
 
 Formatting uses Prettier (`.prettierrc`: 4 spaces, semicolons, single quotes, 140 columns). Run `npm install` once, then:
@@ -65,7 +71,7 @@ Never write `~/.claude/settings.json`; never turn off `only-required` itself; re
 
 ## Releasing
 
-`.claude-plugin/plugin.json` sets an explicit `version`, so users only receive an update when that number changes. A user-visible change that reaches `main` without a bump leaves `/plugin update` reporting "already up to date". The `commit` skill (`.claude/skills/commit/SKILL.md`, section Versioning) owns the rules: which commit types bump major, minor or patch, that the bump is its own last `chore(plugin)` commit before a push, and that a push is not made without it. `marketplace.json` carries no version. `claude plugin validate .` checks both manifests.
+`.claude-plugin/plugin.json` sets an explicit `version`, so users only receive an update when that number changes. A user-visible change that reaches `main` without a bump leaves `/plugin update` reporting "already up to date". The `commit` skill (`.claude/skills/commit/SKILL.md`, section Versioning) owns the rules: which commit types bump minor or patch, that the bump is its own last `chore(plugin)` commit before a push, and that a push is not made without it. `scripts/bump-version.mjs` applies those rules, so the number is computed, not guessed. `marketplace.json` carries no version. `claude plugin validate .` checks both manifests.
 
 ## Conventions
 
