@@ -1,6 +1,6 @@
 {
     "name": "only-required",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "Keep Claude Code's context lean: inventory the plugins, MCP servers, connectors and skills loaded in a session, work out which ones the current project needs, and turn off the rest for that project only.",
     "author": {
         "name": "Imaginario27"
